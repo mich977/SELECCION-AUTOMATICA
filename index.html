@@ -329,13 +329,16 @@
 
     .add-form-row {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       flex: 1;
+      min-width: 0;
     }
 
     input[type="text"],
     select {
       width: 100%;
+      min-width: 0;
       min-height: 44px;
       padding: 9px 11px;
       border: 1px solid var(--border);
@@ -359,12 +362,15 @@
     }
 
     .team-select-add {
-      flex: 0 0 auto;
+      flex: 1 1 130px;
+      width: auto;
+      min-width: 0;
     }
 
     @media (min-width: 540px) {
       .team-select-add {
-        width: 160px;
+        flex: 0 0 155px;
+        width: 155px;
       }
     }
 
@@ -1014,10 +1020,13 @@
     }
 
     .qr-popover {
-      position: absolute;
-      top: calc(100% + 8px);
-      left: 0;
-      width: min(320px, calc(100vw - 24px));
+      position: fixed;
+      top: 76px;
+      left: 12px;
+      right: 12px;
+      width: auto;
+      max-width: 340px;
+      margin: 0 auto;
       background: #f8fafc;
       border: 1px solid #64748b;
       border-top: 3px solid var(--siemens-teal);
@@ -1031,10 +1040,14 @@
       gap: 10px;
     }
 
-    @media (min-width: 768px) {
+    @media (min-width: 640px) {
       .qr-popover {
+        position: absolute;
+        top: calc(100% + 8px);
         left: auto;
         right: 0;
+        width: 320px;
+        margin: 0;
       }
     }
 
@@ -1071,7 +1084,7 @@
     <header class="hmi-topbar">
       <div class="hmi-brand">
         <div class="hmi-sysline">
-          <span>V 1.00</span>
+          <span>V 1.01</span>
           <span>•</span>
           <span id="hmiClock">00:00:00</span>
           <span>•</span>
@@ -1229,7 +1242,7 @@
     <!-- Signature Footer -->
     <footer class="hmi-footer">
       <div class="signature-bar">
-        <span>ASEO Y ORNATO // V 1.00</span>
+        <span>ASEO Y ORNATO // V 1.01</span>
         <span class="signature-name">✍️ By Michael NB - γ</span>
       </div>
     </footer>
