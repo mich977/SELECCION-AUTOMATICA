@@ -211,6 +211,81 @@
       text-transform: uppercase;
     }
 
+    .card-header .btn-danger-ghost {
+      color: #cbd5e1;
+    }
+
+    .card-header .btn-danger-ghost:hover:not(:disabled) {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .main-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    /* Collapsible WinCC Drawer */
+    .collapsible-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
+      width: 100%;
+    }
+
+    .collapsible-panel > summary {
+      list-style: none;
+      cursor: pointer;
+      background: linear-gradient(180deg, #1e4268 0%, #15314f 100%);
+      color: #ffffff;
+      padding: 11px 14px;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+
+    .collapsible-panel > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .collapsible-panel > summary .chevron {
+      font-size: 0.85rem;
+      transition: transform 0.2s ease;
+    }
+
+    .collapsible-panel[open] > summary .chevron {
+      transform: rotate(180deg);
+    }
+
+    .collapsible-panel.qr-drawer {
+      margin-bottom: 14px;
+    }
+
+    .collapsible-panel.qr-drawer > summary {
+      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+      color: #0f2942;
+      border-bottom: 1px solid transparent;
+      font-size: 0.84rem;
+      padding: 9px 14px;
+    }
+
+    .collapsible-panel.qr-drawer[open] > summary {
+      border-bottom-color: var(--border);
+    }
+
     .card-tag {
       font-family: var(--mono);
       font-size: 0.7rem;
@@ -895,6 +970,71 @@
       font-size: 0.85rem;
     }
 
+    .hmi-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .qr-trigger-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .qr-icon-btn {
+      width: 40px;
+      height: 40px;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #ffffff;
+      color: #0f2942;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      transition: all 0.15s ease;
+    }
+
+    .qr-icon-btn:hover,
+    .qr-icon-btn.active {
+      border-color: #1d4ed8;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .qr-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: min(320px, calc(100vw - 24px));
+      background: #f8fafc;
+      border: 1px solid #64748b;
+      border-top: 3px solid var(--siemens-teal);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.24);
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .qr-popover {
+        left: auto;
+        right: 0;
+      }
+    }
+
+    .qr-popover.open {
+      display: flex;
+    }
+
     .signature-bar {
       background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
       border: 1px solid var(--border);
@@ -933,16 +1073,97 @@
         <h1>EQUIPO DE ASEO Y ORNATO // CONTROL</h1>
         <p>Excluye a quien cocina y sortea sin repetir ni dejar equipos sin respaldo.</p>
       </div>
-      <div class="stats-bar" id="statsBar"></div>
+      <div class="hmi-topbar-right">
+        <div class="qr-trigger-wrap" id="qrTriggerWrap">
+          <button
+            type="button"
+            class="qr-icon-btn"
+            id="qrToggleBtn"
+            title="Compartir código QR"
+            aria-label="Mostrar código QR para compartir"
+            aria-expanded="false"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+              <rect x="14" y="14" width="3" height="3"></rect>
+              <line x1="17" y1="17" x2="21" y2="17"></line>
+              <line x1="21" y1="14" x2="21" y2="21"></line>
+              <line x1="14" y1="21" x2="17" y2="21"></line>
+            </svg>
+          </button>
+
+          <div class="qr-popover" id="qrPopover">
+            <div style="font-family:var(--mono);font-size:0.78rem;font-weight:700;color:#0f2942;text-align:center;">
+              📱 ESCANEA PARA ABRIR EN CELULAR
+            </div>
+            <div class="qr-box">
+              <img id="qrImage" alt="Código QR para compartir el aplicativo" />
+            </div>
+            <div class="share-url-row" style="width:100%;">
+              <input type="text" id="shareUrlInput" aria-label="Enlace para compartir" />
+              <button type="button" class="btn btn-secondary btn-sm" id="copyShareUrlBtn">
+                📋 COPIAR
+              </button>
+            </div>
+            <div class="helper-text" id="qrHint" style="margin-bottom:0;text-align:center;"></div>
+          </div>
+        </div>
+
+        <div class="stats-bar" id="statsBar"></div>
+      </div>
     </header>
 
-    <div class="grid">
-      <!-- Panel 01: Participants & Exclusions -->
+    <div class="main-stack">
+      <!-- Main Screen: Random Draw -->
       <section class="card">
         <div class="card-header">
-          <h2>[01] OPERADORES &amp; EXCLUSIONES</h2>
-          <span class="card-tag">TAG_LIST</span>
+          <h2>[01] SELECTOR ALEATORIO — ASEO Y ORNATO</h2>
+          <span class="card-tag">RANDOM_GEN</span>
         </div>
+        <div class="card-body">
+          <div class="draw-controls">
+            <span style="font-size: 0.86rem; font-weight: 700;">CANTIDAD A ELEGIR:</span>
+            <div class="stepper">
+              <button type="button" class="btn btn-secondary btn-sm" id="decCountBtn">−</button>
+              <span class="stepper-val" id="countVal">1</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="incCountBtn">+</button>
+            </div>
+          </div>
+
+          <div class="rule-note">
+            🛡️ <strong>INTERLOCK EQUIPOS:</strong> nunca saldrán 2 operadores del mismo equipo (<em>Hydro</em>, <em>Despacho</em>, <em>EGP</em> o <em>Thermo</em>) en el mismo sorteo.
+          </div>
+
+          <div class="draw-stage" id="drawStage">
+            <canvas id="blastCanvas"></canvas>
+            <div class="stage-label" id="stageLabel">ESTADO: ESPERANDO COMANDO</div>
+            <div class="stage-names" id="stageNames">[ ? ] EQUIPO DE ASEO Y ORNATO</div>
+            <div class="stage-sub" id="stageSub">Pulsa EJECUTAR SORTEO para iniciar</div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-draw" id="drawBtn">
+            ▶ EJECUTAR SORTEO
+          </button>
+
+          <div id="shortageAlert"></div>
+
+          <div style="margin-top: 14px;">
+            <div style="font-family:var(--mono); font-size: 0.78rem; font-weight: 700; color: var(--panel-muted);">
+              DISPONIBLES EN CICLO (<span id="eligibleCount">0</span>):
+            </div>
+            <div class="eligible-chips" id="eligibleChips"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Collapsible Panel: Operators & Exclusions -->
+      <details class="collapsible-panel" id="operatorsDrawer">
+        <summary>
+          <span>👥 [02] OPERADORES &amp; EXCLUSIONES (<span id="operatorsTotalCount">0</span>)</span>
+          <span class="chevron">▼</span>
+        </summary>
         <div class="card-body">
           <form class="add-form" id="addForm">
             <input
@@ -975,101 +1196,32 @@
 
           <div class="participant-list" id="participantList"></div>
         </div>
-      </section>
+      </details>
 
-      <!-- Panel 02 & 03: Draw & History -->
-      <div>
-        <section class="card">
-          <div class="card-header">
-            <h2>[02] SELECTOR ALEATORIO</h2>
-            <span class="card-tag">RANDOM_GEN</span>
-          </div>
-          <div class="card-body">
-            <div class="draw-controls">
-              <span style="font-size: 0.86rem; font-weight: 700;">CANTIDAD A ELEGIR:</span>
-              <div class="stepper">
-                <button type="button" class="btn btn-secondary btn-sm" id="decCountBtn">−</button>
-                <span class="stepper-val" id="countVal">1</span>
-                <button type="button" class="btn btn-secondary btn-sm" id="incCountBtn">+</button>
-              </div>
-            </div>
-
-            <div class="rule-note">
-              🛡️ <strong>INTERLOCK EQUIPOS:</strong> nunca saldrán 2 operadores del mismo equipo (<em>Hydro</em>, <em>Despacho</em>, <em>EGP</em> o <em>Thermo</em>) en el mismo sorteo.
-            </div>
-
-            <div class="draw-stage" id="drawStage">
-              <canvas id="blastCanvas"></canvas>
-              <div class="stage-label" id="stageLabel">ESTADO: ESPERANDO COMANDO</div>
-              <div class="stage-names" id="stageNames">[ ? ] EQUIPO DE ASEO Y ORNATO</div>
-              <div class="stage-sub" id="stageSub">Pulsa EJECUTAR SORTEO para iniciar</div>
-            </div>
-
-            <button type="button" class="btn btn-primary btn-draw" id="drawBtn">
-              ▶ EJECUTAR SORTEO
-            </button>
-
-            <div id="shortageAlert"></div>
-
-            <div style="margin-top: 14px;">
-              <div style="font-family:var(--mono); font-size: 0.78rem; font-weight: 700; color: var(--panel-muted);">
-                DISPONIBLES EN CICLO (<span id="eligibleCount">0</span>):
-              </div>
-              <div class="eligible-chips" id="eligibleChips"></div>
-            </div>
-          </div>
-        </section>
-
-        <section class="card">
-          <div class="card-header">
-            <h2>[03] LOG DE EVENTOS (ÚLT. 5)</h2>
-            <div style="display: flex; gap: 6px;">
-              <button type="button" class="btn btn-secondary btn-sm" id="copyLastBtn">
-                📋 COPIAR
-              </button>
-              <button type="button" class="btn btn-danger-ghost btn-sm" id="clearHistoryBtn">
-                CLR
-              </button>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="history-list" id="historyList"></div>
-          </div>
-        </section>
-      </div>
-    </div>
-
-    <!-- Share QR & Signature Footer -->
-    <footer class="hmi-footer">
-      <section class="card">
+      <!-- History Panel -->
+      <section class="card" style="margin-top: 0;">
         <div class="card-header">
-          <h2>[04] COMPARTIR APLICATIVO (QR)</h2>
-          <span class="card-tag">QR_LINK</span>
+          <h2>[03] LOG DE EVENTOS (ÚLT. 5)</h2>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="copyLastBtn">
+              📋 COPIAR
+            </button>
+            <button type="button" class="btn btn-danger-ghost btn-sm" id="clearHistoryBtn">
+              CLR
+            </button>
+          </div>
         </div>
         <div class="card-body">
-          <div class="share-grid">
-            <div class="qr-box">
-              <img id="qrImage" alt="Código QR para compartir el aplicativo" />
-            </div>
-            <div class="share-info">
-              <div style="font-family:var(--mono);font-size:0.84rem;font-weight:600;color:var(--panel-text);">
-                Escanea el código QR desde otro celular para abrir el aplicativo directamente:
-              </div>
-              <div class="share-url-row">
-                <input type="text" id="shareUrlInput" aria-label="Enlace para compartir" />
-                <button type="button" class="btn btn-secondary btn-sm" id="copyShareUrlBtn">
-                  📋 COPIAR LINK
-                </button>
-              </div>
-              <div class="helper-text" id="qrHint" style="margin-bottom:0;"></div>
-            </div>
-          </div>
+          <div class="history-list" id="historyList"></div>
         </div>
       </section>
+    </div>
 
+    <!-- Signature Footer -->
+    <footer class="hmi-footer">
       <div class="signature-bar">
-        <span>SISTEMA: WINCC // MATRIX EDITION</span>
-        <span class="signature-name">✍️ Desarrollado por Michael (@mich977)</span>
+        <span>SISTEMA: WINCC // ASEO Y ORNATO</span>
+        <span class="signature-name">✍️ By Michael NB - γ</span>
       </div>
     </footer>
   </div>
@@ -1294,6 +1446,9 @@
         const excluded = state.participants.filter((p) => p.excluded).length;
         const washed = state.participants.filter((p) => !p.excluded && p.alreadyWashed).length;
         const eligible = getEligible().length;
+
+        const opCountEl = document.getElementById("operatorsTotalCount");
+        if (opCountEl) opCountEl.textContent = total;
 
         statsBar.innerHTML = `
           <div class="stat-pill"><span class="led led-green"></span> DISP: ${eligible}</div>
@@ -1853,10 +2008,28 @@
       });
 
       // QR Share setup
+      const qrToggleBtn = document.getElementById("qrToggleBtn");
+      const qrPopover = document.getElementById("qrPopover");
+      const qrTriggerWrap = document.getElementById("qrTriggerWrap");
       const qrImage = document.getElementById("qrImage");
       const shareUrlInput = document.getElementById("shareUrlInput");
       const copyShareUrlBtn = document.getElementById("copyShareUrlBtn");
       const qrHint = document.getElementById("qrHint");
+
+      qrToggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = qrPopover.classList.toggle("open");
+        qrToggleBtn.classList.toggle("active", isOpen);
+        qrToggleBtn.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!qrTriggerWrap.contains(e.target)) {
+          qrPopover.classList.remove("open");
+          qrToggleBtn.classList.remove("active");
+          qrToggleBtn.setAttribute("aria-expanded", "false");
+        }
+      });
 
       const defaultShareUrl =
         window.location.protocol === "file:"
