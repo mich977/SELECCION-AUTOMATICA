@@ -1,4 +1,4 @@
-const CACHE_NAME = "aseo-ornato-v1.07";
+const CACHE_NAME = "aseo-ornato-v1.08";
 const ASSETS = [
   "./",
   "./index.html",

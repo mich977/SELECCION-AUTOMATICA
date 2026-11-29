@@ -1087,7 +1087,7 @@
     <header class="hmi-topbar">
       <div class="hmi-brand">
         <div class="hmi-sysline">
-          <span>V 1.07</span>
+          <span>V 1.08</span>
           <span>•</span>
           <span id="hmiClock">00:00:00</span>
           <span>•</span>
@@ -1264,7 +1264,7 @@
     <!-- Signature Footer -->
     <footer class="hmi-footer">
       <div class="signature-bar">
-        <span>ASEO Y ORNATO // V 1.07</span>
+        <span>ASEO Y ORNATO // V 1.08</span>
         <span class="signature-name">✍️ By Michael NB - γ</span>
       </div>
     </footer>
@@ -1282,6 +1282,10 @@
         placeholder="O escribe otro motivo..."
         autocomplete="off"
       />
+      <label style="display:flex;align-items:flex-start;gap:8px;margin-top:12px;font-family:var(--mono);font-size:0.8rem;color:#0f172a;cursor:pointer;">
+        <input type="checkbox" id="markWashedCheckbox" style="width:18px;height:18px;margin-top:2px;flex-shrink:0;" />
+        <span>Descontar turno de este ciclo (no sale en próximas limpiezas hasta que todos pasen)</span>
+      </label>
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" id="cancelModalBtn">CANCELAR</button>
         <button type="button" class="btn btn-primary" id="confirmExcludeBtn">APLICAR</button>
@@ -1309,9 +1313,11 @@
         { value: "EGP", label: "⚡ EGP" },
         { value: "Thermo", label: "🌡️ Thermo" }
       ];
+      const VOLUNTEER_REASON = "🙋 Se ofrece para el aseo";
       const PRESET_REASONS = [
         "🍳 Hace el almuerzo",
         "🤝 Apoya en el almuerzo",
+        VOLUNTEER_REASON,
         "🚫 No almuerza hoy",
         "⏰ Se retira antes",
         "🧽 Ya apoyó en otra tarea"
@@ -1595,6 +1601,12 @@
             b.className = "badge badge-excluded";
             b.textContent = `EXCLUIDO // ${p.reason || "Sin motivo"}`;
             badges.appendChild(b);
+            if (p.alreadyWashed) {
+              const bw = document.createElement("span");
+              bw.className = "badge badge-washed";
+              bw.textContent = "✓ YA REALIZÓ ASEO EN RONDA";
+              badges.appendChild(bw);
+            }
           } else if (isSatLocked) {
             const b = document.createElement("span");
             b.className = "badge badge-washed";
@@ -1851,10 +1863,14 @@
         }
       });
 
+      const markWashedCheckbox = document.getElementById("markWashedCheckbox");
+
       function openExcludeModal(person) {
         excludingId = person.id;
         modalPersonText.textContent = `Motivo para excluir a ${person.name}:`;
         customReasonInput.value = person.reason || "";
+        markWashedCheckbox.checked =
+          person.alreadyWashed || person.reason === VOLUNTEER_REASON;
 
         reasonPresets.innerHTML = "";
         PRESET_REASONS.forEach((reason) => {
@@ -1867,6 +1883,9 @@
             customReasonInput.value = reason;
             document.querySelectorAll(".reason-btn").forEach((b) => b.classList.remove("active"));
             btn.classList.add("active");
+            if (reason === VOLUNTEER_REASON) {
+              markWashedCheckbox.checked = true;
+            }
           };
           reasonPresets.appendChild(btn);
         });
@@ -1887,8 +1906,12 @@
       confirmExcludeBtn.addEventListener("click", () => {
         const person = state.participants.find((p) => p.id === excludingId);
         if (person) {
+          const reason = customReasonInput.value.trim() || "Hace el almuerzo";
           person.excluded = true;
-          person.reason = customReasonInput.value.trim() || "Hace el almuerzo";
+          person.reason = reason;
+          if (markWashedCheckbox.checked || reason === VOLUNTEER_REASON) {
+            person.alreadyWashed = true;
+          }
           saveState();
           render();
         }
@@ -2140,7 +2163,7 @@
           ctx.fillStyle = "#93c5fd";
           ctx.font = "bold 26px Consolas, monospace";
           ctx.textAlign = "center";
-          ctx.fillText("ASIGNACIÓN OFICIAL // V 1.07", w / 2, pad + 56);
+          ctx.fillText("ASIGNACIÓN OFICIAL // V 1.08", w / 2, pad + 56);
 
           ctx.fillStyle = "#ffffff";
           ctx.font = "900 46px Consolas, monospace";
