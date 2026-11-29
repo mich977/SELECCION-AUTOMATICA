@@ -116,8 +116,8 @@
     .hmi-brand h1 {
       margin: 0;
       font-family: var(--mono);
-      font-size: clamp(1.1rem, 4vw, 1.45rem);
-      font-weight: 800;
+      font-size: clamp(1.35rem, 4.8vw, 1.9rem);
+      font-weight: 900;
       color: #0f172a;
       letter-spacing: 0.03em;
     }
@@ -1071,14 +1071,13 @@
     <header class="hmi-topbar">
       <div class="hmi-brand">
         <div class="hmi-sysline">
-          <span>SIEMENS // WINCC_HMI_V8</span>
+          <span>V 1.00</span>
           <span>•</span>
           <span id="hmiClock">00:00:00</span>
           <span>•</span>
           <span style="color:#15803d;">● ONLINE</span>
         </div>
-        <h1>EQUIPO DE ASEO Y ORNATO // CONTROL</h1>
-        <p>Excluye a quien cocina y sortea sin repetir ni dejar equipos sin respaldo.</p>
+        <h1>EQUIPO DE ASEO Y ORNATO</h1>
       </div>
       <div class="hmi-topbar-right">
         <button
@@ -1126,8 +1125,6 @@
             <div class="helper-text" id="qrHint" style="margin-bottom:0;text-align:center;"></div>
           </div>
         </div>
-
-        <div class="stats-bar" id="statsBar"></div>
       </div>
     </header>
 
@@ -1146,10 +1143,6 @@
               <span class="stepper-val" id="countVal">1</span>
               <button type="button" class="btn btn-secondary btn-sm" id="incCountBtn">+</button>
             </div>
-          </div>
-
-          <div class="rule-note">
-            🛡️ <strong>INTERLOCK EQUIPOS:</strong> nunca saldrán 2 operadores del mismo equipo (<em>Hydro</em>, <em>Despacho</em>, <em>EGP</em> o <em>Thermo</em>) en el mismo sorteo.
           </div>
 
           <div class="draw-stage" id="drawStage">
@@ -1236,7 +1229,7 @@
     <!-- Signature Footer -->
     <footer class="hmi-footer">
       <div class="signature-bar">
-        <span>SISTEMA: WINCC // ASEO Y ORNATO</span>
+        <span>ASEO Y ORNATO // V 1.00</span>
         <span class="signature-name">✍️ By Michael NB - γ</span>
       </div>
     </footer>
@@ -1466,11 +1459,13 @@
         const opCountEl = document.getElementById("operatorsTotalCount");
         if (opCountEl) opCountEl.textContent = total;
 
-        statsBar.innerHTML = `
-          <div class="stat-pill"><span class="led led-green"></span> DISP: ${eligible}</div>
-          <div class="stat-pill"><span class="led led-amber"></span> EXCL: ${excluded}</div>
-          <div class="stat-pill"><span class="led led-cyan"></span> ASEO: ${washed}/${total}</div>
-        `;
+        if (statsBar) {
+          statsBar.innerHTML = `
+            <div class="stat-pill"><span class="led led-green"></span> DISP: ${eligible}</div>
+            <div class="stat-pill"><span class="led led-amber"></span> EXCL: ${excluded}</div>
+            <div class="stat-pill"><span class="led led-cyan"></span> ASEO: ${washed}/${total}</div>
+          `;
+        }
       }
 
       function renderParticipants() {
