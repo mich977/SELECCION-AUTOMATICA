@@ -1,0 +1,25 @@
+{
+  "name": "Equipo de Aseo y Ornato // Control",
+  "short_name": "Aseo y Ornato",
+  "description": "Selección aleatoria sin repetir para el Equipo de Aseo y Ornato con control de respaldo por equipo.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#d9dfe6",
+  "theme_color": "#0f4c81",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

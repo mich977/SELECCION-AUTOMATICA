@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>WINCC // MATRIX — Equipo de Aseo y Ornato</title>
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Aseo y Ornato" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>WINCC // Equipo de Aseo y Ornato</title>
   <style>
     :root {
       --bg: #d9dfe6;
@@ -1074,6 +1081,15 @@
         <p>Excluye a quien cocina y sortea sin repetir ni dejar equipos sin respaldo.</p>
       </div>
       <div class="hmi-topbar-right">
+        <button
+          type="button"
+          class="btn btn-primary btn-sm"
+          id="installAppBtn"
+          style="display:none;"
+          title="Instalar aplicativo en este dispositivo"
+        >
+          📲 INSTALAR
+        </button>
         <div class="qr-trigger-wrap" id="qrTriggerWrap">
           <button
             type="button"
@@ -2068,6 +2084,37 @@
         } catch {
           alert(url);
         }
+      });
+
+      // PWA Service Worker & Install Prompt
+      if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch((err) => {
+            console.warn("ServiceWorker no registrado:", err);
+          });
+        });
+      }
+
+      let deferredPrompt = null;
+      const installAppBtn = document.getElementById("installAppBtn");
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installAppBtn.style.display = "inline-flex";
+      });
+
+      installAppBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installAppBtn.style.display = "none";
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredPrompt = null;
+        installAppBtn.style.display = "none";
       });
 
       render();
