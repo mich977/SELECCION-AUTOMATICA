@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>WINCC // MATRIX — Equipo de Aseo y Ornato</title>
+  <style>
+    :root {
+      --bg: #d9dfe6;
+      --panel-bg: #f1f4f8;
+      --panel-header: #16324f;
+      --surface: #ffffff;
+      --surface-2: #e6ebf1;
+      --border: #94a3b8;
+      --border-bright: #1d4ed8;
+      --text: #111827;
+      --panel-text: #111827;
+      --muted: #334155;
+      --panel-muted: #475569;
+      --matrix: #0f3d6e;
+      --matrix-dim: #dbeafe;
+      --amber: #b45309;
+      --amber-dim: #fef3c7;
+      --cyan: #1e40af;
+      --cyan-dim: #e0e7ff;
+      --danger: #b91c1c;
+      --danger-dim: #fee2e2;
+      --siemens-teal: #0f4c81;
+      --radius: 6px;
+      --mono: "Consolas", "Cascadia Mono", "Courier New", monospace;
+      --sans: "Segoe UI", Roboto, system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    /* Clean static layout without flickering */
+
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 12px 10px 36px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 18px 18px 44px;
+      }
+    }
+
+    /* WinCC Top HMI Bar */
+    .hmi-topbar {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--siemens-teal);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+      color: var(--text);
+    }
+
+    @media (min-width: 768px) {
+      .hmi-topbar {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    .hmi-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hmi-sysline {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: #0f766e;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hmi-brand h1 {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: clamp(1.1rem, 4vw, 1.45rem);
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.03em;
+    }
+
+    .hmi-brand p {
+      margin: 0;
+      color: #334155;
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Industrial LEDs */
+    .led {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .led-green {
+      background: #16a34a;
+    }
+    .led-amber {
+      background: #d97706;
+    }
+    .led-cyan {
+      background: #1d4ed8;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .grid {
+        grid-template-columns: 1.18fr 0.82fr;
+        gap: 16px;
+      }
+    }
+
+    /* WinCC Faceplate / Panel */
+    .card {
+      background: var(--panel-bg);
+      color: var(--panel-text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      width: 100%;
+    }
+
+    .card + .card {
+      margin-top: 14px;
+    }
+
+    .card-header {
+      background: linear-gradient(180deg, #1e4268 0%, #15314f 100%);
+      border-bottom: 2px solid #0f243b;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .card-tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: #dbeafe;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .card-body {
+      padding: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .card-body {
+        padding: 16px;
+      }
+    }
+
+    /* Form responsive */
+    .add-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    @media (min-width: 540px) {
+      .add-form {
+        flex-direction: row;
+      }
+    }
+
+    .add-form-row {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 16px; /* Prevents iOS auto-zoom */
+      font-family: var(--mono);
+      color: var(--text);
+      background: var(--surface);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="text"]::placeholder {
+      color: #64748b;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      outline: none;
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+
+    .team-select-add {
+      flex: 0 0 auto;
+    }
+
+    @media (min-width: 540px) {
+      .team-select-add {
+        width: 160px;
+      }
+    }
+
+    /* WinCC Beveled Pushbuttons */
+    .btn {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      min-height: 44px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+      touch-action: manipulation;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%);
+      border-color: #1e3a8a;
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      color: #0f172a;
+      border-color: var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: #1d4ed8;
+      color: #1e3a8a;
+    }
+
+    .btn-warning {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+    .btn-warning:hover:not(:disabled) {
+      background: #fde68a;
+    }
+
+    .btn-success {
+      background: #dbeafe;
+      color: #1e3a8a;
+      border-color: #3b82f6;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: transparent;
+      box-shadow: none;
+      padding: 6px 10px;
+    }
+    .btn-danger-ghost:hover:not(:disabled) {
+      color: var(--danger);
+      border-color: var(--danger);
+      background: var(--danger-dim);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .toolbar .btn {
+      white-space: normal;
+      text-align: center;
+      line-height: 1.2;
+      padding: 8px;
+    }
+
+    .participant-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .participant-item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #1d4ed8;
+      border-radius: var(--radius);
+      background: #ffffff;
+    }
+
+    @media (min-width: 540px) {
+      .participant-item {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .participant-item.is-excluded {
+      border-left-color: #d97706;
+      background: #fffbeb;
+    }
+
+    .participant-item.is-washed {
+      border-left-color: #64748b;
+      background: #f1f5f9;
+    }
+
+    .participant-info {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .participant-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .participant-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 2px;
+      border: 1px solid transparent;
+    }
+
+    .badge-available {
+      background: #dbeafe;
+      color: #1e3a8a;
+      border-color: #93c5fd;
+    }
+
+    .badge-excluded {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .badge-washed {
+      background: #e2e8f0;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
+    .badge-team-Hydro {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #bae6fd;
+    }
+
+    .badge-team-Despacho {
+      background: #f3e8ff;
+      color: #6b21a8;
+      border-color: #e9d5ff;
+    }
+
+    .badge-team-EGP {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    .badge-team-Thermo {
+      background: #ffedd5;
+      color: #9a3412;
+      border-color: #fed7aa;
+    }
+
+    .participant-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .team-inline-select {
+      min-height: 36px !important;
+      padding: 4px 8px !important;
+      font-size: 0.78rem !important;
+      width: auto !important;
+      max-width: 132px;
+    }
+
+    /* Draw Panel */
+    .draw-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-family: var(--mono);
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stepper-val {
+      min-width: 32px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: #0f2942;
+      background: #e2e8f0;
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .rule-note {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: #0f172a;
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--siemens-teal);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+
+    /* WinCC Digital Display */
+    .draw-stage {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid #94a3b8;
+      border-radius: var(--radius);
+      padding: 20px 14px;
+      text-align: center;
+      background: linear-gradient(180deg, #ffffff 0%, #e6ebf1 100%);
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.06);
+      margin-bottom: 12px;
+      min-height: 156px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    #blastCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .draw-stage.is-exploding #blastCanvas {
+      opacity: 1;
+    }
+
+    .draw-stage.is-exploding {
+      border-color: #dc2626;
+      background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%);
+      animation: stageShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) 2;
+    }
+
+    @keyframes stageShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-4px, 2px); }
+      30% { transform: translate(4px, -3px); }
+      45% { transform: translate(-3px, -2px); }
+      60% { transform: translate(3px, 3px); }
+      75% { transform: translate(-2px, 1px); }
+    }
+
+    @keyframes winnerPop {
+      0% { transform: scale(0.65); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .draw-stage.has-winner .stage-names {
+      animation: winnerPop 0.4s ease-out;
+    }
+
+    .draw-stage.is-rolling {
+      border-color: #d97706;
+      background: #fffbeb;
+    }
+
+    .draw-stage.has-winner {
+      border-color: #1d4ed8;
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+    }
+
+    .stage-label {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #475569;
+    }
+
+    .stage-names {
+      font-family: var(--mono);
+      font-size: clamp(1.2rem, 4.5vw, 1.55rem);
+      font-weight: 800;
+      color: #0f2942;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .draw-stage.is-rolling .stage-names {
+      color: #b45309;
+    }
+
+    .stage-sub {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn-draw {
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 18px;
+      font-size: 1rem;
+    }
+
+    .eligible-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      padding: 4px 9px;
+      border-radius: 2px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .alert-box {
+      background: var(--amber-dim);
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* WinCC Alarm / Event History */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--siemens-teal);
+      border-radius: var(--radius);
+      padding: 9px 11px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .history-date {
+      font-size: 0.72rem;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 12px;
+      color: var(--panel-muted);
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      z-index: 50;
+    }
+
+    @media (min-width: 540px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid #94a3b8;
+      border-top: 4px solid var(--siemens-teal);
+      border-radius: 8px 8px 0 0;
+      max-width: 440px;
+      width: 100%;
+      padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28);
+    }
+
+    @media (min-width: 540px) {
+      .modal {
+        border-radius: var(--radius);
+        padding: 22px;
+      }
+    }
+
+    .modal h3 {
+      margin: 0 0 6px;
+      font-family: var(--mono);
+      color: var(--matrix);
+      font-size: 1.08rem;
+      text-transform: uppercase;
+    }
+
+    .modal p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .reason-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .reason-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--mono);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .reason-btn.active,
+    .reason-btn:hover {
+      background: var(--amber-dim);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .helper-text {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--panel-muted);
+      margin-top: 0;
+      margin-bottom: 12px;
+    }
+
+    /* Share QR & Footer */
+    .hmi-footer {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .share-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+
+    @media (min-width: 540px) {
+      .share-grid {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 8px;
+      border-radius: var(--radius);
+      border: 2px solid var(--siemens-teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .qr-box img {
+      display: block;
+      width: 140px;
+      height: 140px;
+    }
+
+    .share-info {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .share-url-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .share-url-row input {
+      flex: 1;
+      min-width: 180px;
+      font-size: 0.85rem;
+    }
+
+    .signature-bar {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      border: 1px solid var(--border);
+      border-bottom: 3px solid var(--siemens-teal);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #334155;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .signature-name {
+      color: #0f2942;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hmi-topbar">
+      <div class="hmi-brand">
+        <div class="hmi-sysline">
+          <span>SIEMENS // WINCC_HMI_V8</span>
+          <span>•</span>
+          <span id="hmiClock">00:00:00</span>
+          <span>•</span>
+          <span style="color:#15803d;">● ONLINE</span>
+        </div>
+        <h1>EQUIPO DE ASEO Y ORNATO // CONTROL</h1>
+        <p>Excluye a quien cocina y sortea sin repetir ni dejar equipos sin respaldo.</p>
+      </div>
+      <div class="stats-bar" id="statsBar"></div>
+    </header>
+
+    <div class="grid">
+      <!-- Panel 01: Participants & Exclusions -->
+      <section class="card">
+        <div class="card-header">
+          <h2>[01] OPERADORES &amp; EXCLUSIONES</h2>
+          <span class="card-tag">TAG_LIST</span>
+        </div>
+        <div class="card-body">
+          <form class="add-form" id="addForm">
+            <input
+              type="text"
+              id="nameInput"
+              placeholder="Nombre(s), ej: Ana, Luis..."
+              autocomplete="off"
+            />
+            <div class="add-form-row">
+              <select id="teamInput" class="team-select-add" aria-label="Equipo">
+                <option value="">Sin equipo</option>
+                <option value="Hydro">💧 Hydro</option>
+                <option value="Despacho">📦 Despacho</option>
+                <option value="EGP">⚡ EGP</option>
+                <option value="Thermo">🌡️ Thermo</option>
+              </select>
+              <button type="submit" class="btn btn-primary" style="flex:1;">+ AGREGAR</button>
+            </div>
+          </form>
+          <p class="helper-text">&gt; Tip: puedes ingresar varios nombres separados por coma para el mismo equipo.</p>
+
+          <div class="toolbar">
+            <button type="button" class="btn btn-secondary btn-sm" id="clearExclusionsBtn">
+              🧹 LIMPIAR EXCLUSIONES
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="resetRoundBtn">
+              🔄 REINICIAR RONDA
+            </button>
+          </div>
+
+          <div class="participant-list" id="participantList"></div>
+        </div>
+      </section>
+
+      <!-- Panel 02 & 03: Draw & History -->
+      <div>
+        <section class="card">
+          <div class="card-header">
+            <h2>[02] SELECTOR ALEATORIO</h2>
+            <span class="card-tag">RANDOM_GEN</span>
+          </div>
+          <div class="card-body">
+            <div class="draw-controls">
+              <span style="font-size: 0.86rem; font-weight: 700;">CANTIDAD A ELEGIR:</span>
+              <div class="stepper">
+                <button type="button" class="btn btn-secondary btn-sm" id="decCountBtn">−</button>
+                <span class="stepper-val" id="countVal">1</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="incCountBtn">+</button>
+              </div>
+            </div>
+
+            <div class="rule-note">
+              🛡️ <strong>INTERLOCK EQUIPOS:</strong> nunca saldrán 2 operadores del mismo equipo (<em>Hydro</em>, <em>Despacho</em>, <em>EGP</em> o <em>Thermo</em>) en el mismo sorteo.
+            </div>
+
+            <div class="draw-stage" id="drawStage">
+              <canvas id="blastCanvas"></canvas>
+              <div class="stage-label" id="stageLabel">ESTADO: ESPERANDO COMANDO</div>
+              <div class="stage-names" id="stageNames">[ ? ] EQUIPO DE ASEO Y ORNATO</div>
+              <div class="stage-sub" id="stageSub">Pulsa EJECUTAR SORTEO para iniciar</div>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-draw" id="drawBtn">
+              ▶ EJECUTAR SORTEO
+            </button>
+
+            <div id="shortageAlert"></div>
+
+            <div style="margin-top: 14px;">
+              <div style="font-family:var(--mono); font-size: 0.78rem; font-weight: 700; color: var(--panel-muted);">
+                DISPONIBLES EN CICLO (<span id="eligibleCount">0</span>):
+              </div>
+              <div class="eligible-chips" id="eligibleChips"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>[03] LOG DE EVENTOS (ÚLT. 5)</h2>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="copyLastBtn">
+                📋 COPIAR
+              </button>
+              <button type="button" class="btn btn-danger-ghost btn-sm" id="clearHistoryBtn">
+                CLR
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="history-list" id="historyList"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Share QR & Signature Footer -->
+    <footer class="hmi-footer">
+      <section class="card">
+        <div class="card-header">
+          <h2>[04] COMPARTIR APLICATIVO (QR)</h2>
+          <span class="card-tag">QR_LINK</span>
+        </div>
+        <div class="card-body">
+          <div class="share-grid">
+            <div class="qr-box">
+              <img id="qrImage" alt="Código QR para compartir el aplicativo" />
+            </div>
+            <div class="share-info">
+              <div style="font-family:var(--mono);font-size:0.84rem;font-weight:600;color:var(--panel-text);">
+                Escanea el código QR desde otro celular para abrir el aplicativo directamente:
+              </div>
+              <div class="share-url-row">
+                <input type="text" id="shareUrlInput" aria-label="Enlace para compartir" />
+                <button type="button" class="btn btn-secondary btn-sm" id="copyShareUrlBtn">
+                  📋 COPIAR LINK
+                </button>
+              </div>
+              <div class="helper-text" id="qrHint" style="margin-bottom:0;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="signature-bar">
+        <span>SISTEMA: WINCC // MATRIX EDITION</span>
+        <span class="signature-name">✍️ Desarrollado por Michael (@mich977)</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal for exclusion reason -->
+  <div class="modal-backdrop" id="excludeModal">
+    <div class="modal">
+      <h3>// EXCLUIR OPERADOR</h3>
+      <p id="modalPersonText">Selecciona o escribe el motivo:</p>
+      <div class="reason-presets" id="reasonPresets"></div>
+      <input
+        type="text"
+        id="customReasonInput"
+        placeholder="O escribe otro motivo..."
+        autocomplete="off"
+      />
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="cancelModalBtn">CANCELAR</button>
+        <button type="button" class="btn btn-primary" id="confirmExcludeBtn">APLICAR</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // WinCC HMI Clock
+      const hmiClock = document.getElementById("hmiClock");
+      function updateClock() {
+        const now = new Date();
+        hmiClock.textContent = now.toLocaleTimeString("es-CL", { hour12: false });
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // App Logic
+      const STORAGE_KEY = "almuerzo_loza_v1";
+      const TEAMS = [
+        { value: "", label: "Sin equipo" },
+        { value: "Hydro", label: "💧 Hydro" },
+        { value: "Despacho", label: "📦 Despacho" },
+        { value: "EGP", label: "⚡ EGP" },
+        { value: "Thermo", label: "🌡️ Thermo" }
+      ];
+      const PRESET_REASONS = [
+        "🍳 Hace el almuerzo",
+        "🤝 Apoya en el almuerzo",
+        "🚫 No almuerza hoy",
+        "⏰ Se retira antes",
+        "🧽 Ya apoyó en otra tarea"
+      ];
+
+      let state = loadState();
+      let excludingId = null;
+      let isRolling = false;
+
+      const statsBar = document.getElementById("statsBar");
+      const addForm = document.getElementById("addForm");
+      const nameInput = document.getElementById("nameInput");
+      const teamInput = document.getElementById("teamInput");
+      const participantList = document.getElementById("participantList");
+      const clearExclusionsBtn = document.getElementById("clearExclusionsBtn");
+      const resetRoundBtn = document.getElementById("resetRoundBtn");
+
+      const decCountBtn = document.getElementById("decCountBtn");
+      const incCountBtn = document.getElementById("incCountBtn");
+      const countVal = document.getElementById("countVal");
+      const drawStage = document.getElementById("drawStage");
+      const stageLabel = document.getElementById("stageLabel");
+      const stageNames = document.getElementById("stageNames");
+      const stageSub = document.getElementById("stageSub");
+      const drawBtn = document.getElementById("drawBtn");
+      const shortageAlert = document.getElementById("shortageAlert");
+      const eligibleCount = document.getElementById("eligibleCount");
+      const eligibleChips = document.getElementById("eligibleChips");
+
+      const historyList = document.getElementById("historyList");
+      const copyLastBtn = document.getElementById("copyLastBtn");
+      const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+      const excludeModal = document.getElementById("excludeModal");
+      const modalPersonText = document.getElementById("modalPersonText");
+      const reasonPresets = document.getElementById("reasonPresets");
+      const customReasonInput = document.getElementById("customReasonInput");
+      const cancelModalBtn = document.getElementById("cancelModalBtn");
+      const confirmExcludeBtn = document.getElementById("confirmExcludeBtn");
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const participants = Array.isArray(parsed.participants)
+              ? parsed.participants.map((p) => ({
+                  id: p.id || uid(),
+                  name: p.name || "",
+                  team: p.team || "",
+                  excluded: Boolean(p.excluded),
+                  reason: p.reason || "",
+                  alreadyWashed: Boolean(p.alreadyWashed)
+                }))
+              : [];
+            return {
+              participants,
+              history: Array.isArray(parsed.history) ? parsed.history.slice(0, 5) : [],
+              washersCount: Number(parsed.washersCount) >= 1 ? Number(parsed.washersCount) : 1
+            };
+          }
+        } catch (e) {
+          console.error("Error leyendo localStorage:", e);
+        }
+        return {
+          participants: [],
+          history: [],
+          washersCount: 1
+        };
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function uid() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+
+      function getEligible() {
+        return state.participants.filter((p) => !p.excluded && !p.alreadyWashed);
+      }
+
+      function getMaxSimultaneousPicks(eligible) {
+        const seenTeams = new Set();
+        let count = 0;
+        for (const p of eligible) {
+          if (!p.team) {
+            count++;
+          } else if (!seenTeams.has(p.team)) {
+            seenTeams.add(p.team);
+            count++;
+          }
+        }
+        return count;
+      }
+
+      function secureRandomInt(max) {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const arr = new Uint32Array(1);
+          window.crypto.getRandomValues(arr);
+          return arr[0] % max;
+        }
+        return Math.floor(Math.random() * max);
+      }
+
+      function shuffleArray(items) {
+        const copy = [...items];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = secureRandomInt(i + 1);
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function pickValidWinners(eligible, k) {
+        if (k <= 0) return [];
+        if (k === 1) {
+          return [eligible[secureRandomInt(eligible.length)]];
+        }
+
+        if (eligible.length <= 20 && k <= 5) {
+          const validCombos = [];
+          const current = [];
+          const usedTeams = new Set();
+
+          function backtrack(start) {
+            if (validCombos.length >= 5000) return;
+            if (current.length === k) {
+              validCombos.push([...current]);
+              return;
+            }
+            for (let i = start; i < eligible.length; i++) {
+              const p = eligible[i];
+              if (p.team && usedTeams.has(p.team)) continue;
+              if (p.team) usedTeams.add(p.team);
+              current.push(p);
+              backtrack(i + 1);
+              current.pop();
+              if (p.team) usedTeams.delete(p.team);
+            }
+          }
+
+          backtrack(0);
+          if (validCombos.length > 0) {
+            return validCombos[secureRandomInt(validCombos.length)];
+          }
+        }
+
+        const shuffled = shuffleArray(eligible);
+        const picked = [];
+        const usedTeams = new Set();
+        for (const p of shuffled) {
+          if (p.team && usedTeams.has(p.team)) continue;
+          picked.push(p);
+          if (p.team) usedTeams.add(p.team);
+          if (picked.length === k) break;
+        }
+        return picked;
+      }
+
+      function formatTeamLabel(team) {
+        const found = TEAMS.find((t) => t.value === team);
+        return found ? found.label : team;
+      }
+
+      function render() {
+        renderStats();
+        renderParticipants();
+        renderDrawPanel();
+        renderHistory();
+      }
+
+      function renderStats() {
+        const total = state.participants.length;
+        const excluded = state.participants.filter((p) => p.excluded).length;
+        const washed = state.participants.filter((p) => !p.excluded && p.alreadyWashed).length;
+        const eligible = getEligible().length;
+
+        statsBar.innerHTML = `
+          <div class="stat-pill"><span class="led led-green"></span> DISP: ${eligible}</div>
+          <div class="stat-pill"><span class="led led-amber"></span> EXCL: ${excluded}</div>
+          <div class="stat-pill"><span class="led led-cyan"></span> ASEO: ${washed}/${total}</div>
+        `;
+      }
+
+      function renderParticipants() {
+        if (state.participants.length === 0) {
+          participantList.innerHTML = `
+            <div class="empty-state">
+              [ SIN REGISTROS EN TAG_LIST ]<br />
+              Agrega los nombres y su equipo arriba para iniciar.
+            </div>
+          `;
+          return;
+        }
+
+        participantList.innerHTML = "";
+        state.participants.forEach((p) => {
+          const row = document.createElement("div");
+          row.className = "participant-item";
+          if (p.excluded) row.classList.add("is-excluded");
+          else if (p.alreadyWashed) row.classList.add("is-washed");
+
+          const info = document.createElement("div");
+          info.className = "participant-info";
+
+          const top = document.createElement("div");
+          top.className = "participant-top";
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "participant-name";
+          nameEl.textContent = p.name;
+          top.appendChild(nameEl);
+
+          if (p.team) {
+            const teamBadge = document.createElement("span");
+            teamBadge.className = `badge badge-team-${p.team}`;
+            teamBadge.textContent = formatTeamLabel(p.team);
+            top.appendChild(teamBadge);
+          }
+
+          const badges = document.createElement("div");
+          badges.className = "badges";
+
+          if (p.excluded) {
+            const b = document.createElement("span");
+            b.className = "badge badge-excluded";
+            b.textContent = `EXCLUIDO // ${p.reason || "Sin motivo"}`;
+            badges.appendChild(b);
+          } else if (p.alreadyWashed) {
+            const b = document.createElement("span");
+            b.className = "badge badge-washed";
+            b.textContent = "✓ YA REALIZÓ ASEO EN RONDA";
+            badges.appendChild(b);
+          } else {
+            const b = document.createElement("span");
+            b.className = "badge badge-available";
+            b.textContent = "● DISPONIBLE";
+            badges.appendChild(b);
+          }
+
+          info.appendChild(top);
+          info.appendChild(badges);
+
+          const actions = document.createElement("div");
+          actions.className = "participant-actions";
+
+          const teamSelect = document.createElement("select");
+          teamSelect.className = "team-inline-select";
+          teamSelect.title = "Cambiar equipo";
+          TEAMS.forEach((t) => {
+            const opt = document.createElement("option");
+            opt.value = t.value;
+            opt.textContent = t.label;
+            if (p.team === t.value) opt.selected = true;
+            teamSelect.appendChild(opt);
+          });
+          teamSelect.onchange = () => {
+            p.team = teamSelect.value;
+            saveState();
+            render();
+          };
+          actions.appendChild(teamSelect);
+
+          if (p.excluded) {
+            const incBtn = document.createElement("button");
+            incBtn.type = "button";
+            incBtn.className = "btn btn-success btn-sm";
+            incBtn.textContent = "INCLUIR";
+            incBtn.onclick = () => {
+              p.excluded = false;
+              p.reason = "";
+              saveState();
+              render();
+            };
+            actions.appendChild(incBtn);
+          } else {
+            const excBtn = document.createElement("button");
+            excBtn.type = "button";
+            excBtn.className = "btn btn-warning btn-sm";
+            excBtn.textContent = "EXCLUIR";
+            excBtn.onclick = () => openExcludeModal(p);
+            actions.appendChild(excBtn);
+          }
+
+          if (p.alreadyWashed) {
+            const unmarkBtn = document.createElement("button");
+            unmarkBtn.type = "button";
+            unmarkBtn.className = "btn btn-secondary btn-sm";
+            unmarkBtn.title = "Volver a habilitar en esta ronda";
+            unmarkBtn.textContent = "↺";
+            unmarkBtn.onclick = () => {
+              p.alreadyWashed = false;
+              saveState();
+              render();
+            };
+            actions.appendChild(unmarkBtn);
+          }
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger-ghost btn-sm";
+          delBtn.title = "Eliminar participante";
+          delBtn.textContent = "✕";
+          delBtn.onclick = () => {
+            state.participants = state.participants.filter((x) => x.id !== p.id);
+            saveState();
+            render();
+          };
+          actions.appendChild(delBtn);
+
+          row.appendChild(info);
+          row.appendChild(actions);
+          participantList.appendChild(row);
+        });
+      }
+
+      function renderDrawPanel() {
+        countVal.textContent = state.washersCount;
+        const eligible = getEligible();
+        const maxPossible = getMaxSimultaneousPicks(eligible);
+        eligibleCount.textContent = eligible.length;
+
+        eligibleChips.innerHTML = "";
+        if (eligible.length === 0) {
+          eligibleChips.innerHTML = `<span style="font-family:var(--mono);font-size:0.78rem;color:var(--muted);">[ SIN OPERADORES DISPONIBLES ]</span>`;
+        } else {
+          eligible.forEach((p) => {
+            const chip = document.createElement("span");
+            chip.className = "chip";
+            chip.textContent = p.team ? `${p.name} (${p.team})` : p.name;
+            eligibleChips.appendChild(chip);
+          });
+        }
+
+        const hasNonExcluded = state.participants.some((p) => !p.excluded);
+        const notEnough = maxPossible < state.washersCount;
+
+        drawBtn.disabled = isRolling || eligible.length === 0 || notEnough;
+
+        if (state.participants.length > 0 && hasNonExcluded && notEnough) {
+          let msg = "";
+          if (eligible.length === 0) {
+            msg = "ALARM: Todos los operadores disponibles ya cumplieron turno en esta ronda.";
+          } else if (eligible.length >= state.washersCount && maxPossible < state.washersCount) {
+            msg = `INTERLOCK: Hay ${eligible.length} disponible(s), pero comparten equipo (máx. ${maxPossible} sin repetir equipo).`;
+          } else {
+            msg = `INTERLOCK: Solo se pueden elegir ${maxPossible} operador(es) sin repetir ni dejar equipo sin respaldo.`;
+          }
+
+          shortageAlert.innerHTML = `
+            <div class="alert-box">
+              <div>${msg}</div>
+              <button type="button" class="btn btn-warning btn-sm" id="quickResetRoundBtn" style="align-self:flex-start;">
+                🔄 INICIAR NUEVA RONDA (MANTIENE EXCLUSIONES)
+              </button>
+            </div>
+          `;
+          document.getElementById("quickResetRoundBtn").onclick = resetRound;
+        } else {
+          shortageAlert.innerHTML = "";
+        }
+      }
+
+      function renderHistory() {
+        copyLastBtn.disabled = state.history.length === 0;
+        clearHistoryBtn.disabled = state.history.length === 0;
+
+        if (state.history.length === 0) {
+          historyList.innerHTML = `<div class="empty-state">[ LOG VACÍO — SIN EVENTOS ]</div>`;
+          return;
+        }
+
+        historyList.innerHTML = "";
+        state.history.forEach((h) => {
+          const item = document.createElement("div");
+          item.className = "history-item";
+
+          const dateStr = new Date(h.dateISO).toLocaleString("es-CL", {
+            dateStyle: "short",
+            timeStyle: "short"
+          });
+
+          const excludedHtml =
+            h.excluded && h.excluded.length > 0
+              ? `<div style="margin-top:4px;color:var(--amber);font-size:0.74rem;">EXCL: ${h.excluded
+                  .map((e) => `${escapeHtml(e.name)} (${escapeHtml(e.reason)})`)
+                  .join(", ")}</div>`
+              : "";
+
+          item.innerHTML = `
+            <div class="history-date">[${escapeHtml(dateStr)}]</div>
+            <div>🧹 <strong>EQUIPO DE ASEO Y ORNATO:</strong> ${h.washers.map(escapeHtml).join(", ")}</div>
+            ${excludedHtml}
+          `;
+          historyList.appendChild(item);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      addForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const raw = nameInput.value.trim();
+        if (!raw) return;
+
+        const selectedTeam = teamInput.value;
+        const names = raw
+          .split(/[\n,]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        let added = false;
+        names.forEach((name) => {
+          const exists = state.participants.some(
+            (p) => p.name.toLowerCase() === name.toLowerCase()
+          );
+          if (!exists) {
+            state.participants.push({
+              id: uid(),
+              name,
+              team: selectedTeam,
+              excluded: false,
+              reason: "",
+              alreadyWashed: false
+            });
+            added = true;
+          }
+        });
+
+        nameInput.value = "";
+        if (added) {
+          saveState();
+          render();
+        }
+      });
+
+      clearExclusionsBtn.addEventListener("click", () => {
+        state.participants.forEach((p) => {
+          p.excluded = false;
+          p.reason = "";
+        });
+        saveState();
+        render();
+      });
+
+      function resetRound() {
+        state.participants.forEach((p) => {
+          p.alreadyWashed = false;
+        });
+        saveState();
+        render();
+      }
+      resetRoundBtn.addEventListener("click", resetRound);
+
+      decCountBtn.addEventListener("click", () => {
+        if (state.washersCount > 1) {
+          state.washersCount--;
+          saveState();
+          renderDrawPanel();
+        }
+      });
+
+      incCountBtn.addEventListener("click", () => {
+        if (state.washersCount < 10) {
+          state.washersCount++;
+          saveState();
+          renderDrawPanel();
+        }
+      });
+
+      function openExcludeModal(person) {
+        excludingId = person.id;
+        modalPersonText.textContent = `Motivo para excluir a ${person.name}:`;
+        customReasonInput.value = person.reason || "";
+
+        reasonPresets.innerHTML = "";
+        PRESET_REASONS.forEach((reason) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "reason-btn";
+          if (customReasonInput.value === reason) btn.classList.add("active");
+          btn.textContent = reason;
+          btn.onclick = () => {
+            customReasonInput.value = reason;
+            document.querySelectorAll(".reason-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+          };
+          reasonPresets.appendChild(btn);
+        });
+
+        excludeModal.classList.add("open");
+      }
+
+      function closeExcludeModal() {
+        excludingId = null;
+        excludeModal.classList.remove("open");
+      }
+
+      cancelModalBtn.addEventListener("click", closeExcludeModal);
+      excludeModal.addEventListener("click", (e) => {
+        if (e.target === excludeModal) closeExcludeModal();
+      });
+
+      confirmExcludeBtn.addEventListener("click", () => {
+        const person = state.participants.find((p) => p.id === excludingId);
+        if (person) {
+          person.excluded = true;
+          person.reason = customReasonInput.value.trim() || "Hace el almuerzo";
+          saveState();
+          render();
+        }
+        closeExcludeModal();
+      });
+
+      function triggerAtomicExplosion(onComplete) {
+        const canvas = document.getElementById("blastCanvas");
+        const rect = drawStage.getBoundingClientRect();
+        canvas.width = Math.max(280, Math.floor(rect.width));
+        canvas.height = Math.max(150, Math.floor(rect.height));
+        const ctx = canvas.getContext("2d");
+
+        drawStage.classList.remove("is-rolling");
+        drawStage.classList.add("is-exploding");
+        stageLabel.textContent = "☢️ DETONACIÓN EN CURSO...";
+        stageNames.textContent = "💥 ¡BOOM!";
+        stageSub.textContent = "Calculando seleccionados...";
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2;
+        const baseY = h - 8;
+
+        const sparks = Array.from({ length: 34 }, () => {
+          const angle = -Math.PI * Math.random();
+          const speed = 1.8 + Math.random() * 4.2;
+          return {
+            x: cx,
+            y: baseY - 12,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.8,
+            size: 2 + Math.random() * 3.5,
+            color: ["#f97316", "#eab308", "#ef4444", "#475569"][Math.floor(Math.random() * 4)]
+          };
+        });
+
+        let start = null;
+        let finished = false;
+        const duration = 850;
+
+        function finishExplosion() {
+          if (finished) return;
+          finished = true;
+          ctx.clearRect(0, 0, w, h);
+          drawStage.classList.remove("is-exploding");
+          onComplete();
+        }
+
+        // Guaranteed fallback in case animation frames are throttled
+        const safetyTimer = setTimeout(finishExplosion, duration + 200);
+
+        function frame(now) {
+          if (finished) return;
+          if (start === null) start = now;
+          const t = Math.max(0, Math.min(1, (now - start) / duration));
+
+          try {
+            ctx.clearRect(0, 0, w, h);
+
+            // Expanding shockwave ring
+            const ringR = Math.max(1, t * Math.max(w, h) * 0.75);
+            ctx.beginPath();
+            ctx.arc(cx, baseY - 10, ringR, Math.PI, 0);
+            ctx.strokeStyle = `rgba(234, 88, 12, ${Math.max(0, 0.8 * (1 - t))})`;
+            ctx.lineWidth = Math.max(1, 4 * (1 - t) + 1);
+            ctx.stroke();
+
+            // Mushroom stem
+            const stemH = Math.max(4, Math.min(h * 0.56, t * h * 0.85));
+            const stemW = 18 + t * 14;
+            const stemGrad = ctx.createLinearGradient(cx, baseY, cx, baseY - stemH);
+            stemGrad.addColorStop(0, `rgba(71, 85, 105, ${0.85 * (1 - t * 0.35)})`);
+            stemGrad.addColorStop(1, `rgba(234, 88, 12, ${0.9 * (1 - t * 0.35)})`);
+            ctx.fillStyle = stemGrad;
+            ctx.beginPath();
+            ctx.moveTo(cx - stemW * 0.7, baseY);
+            ctx.lineTo(cx - stemW * 0.35, baseY - stemH);
+            ctx.lineTo(cx + stemW * 0.35, baseY - stemH);
+            ctx.lineTo(cx + stemW * 0.7, baseY);
+            ctx.closePath();
+            ctx.fill();
+
+            // Mushroom cap (cloud)
+            const capY = baseY - stemH;
+            const capRx = Math.max(10, 26 + t * 62);
+            const capRy = Math.max(8, 18 + t * 32);
+            const capGrad = ctx.createRadialGradient(cx, capY, 4, cx, capY, capRx);
+            capGrad.addColorStop(0, `rgba(253, 224, 71, ${0.95 * (1 - t * 0.3)})`);
+            capGrad.addColorStop(0.55, `rgba(249, 115, 22, ${0.88 * (1 - t * 0.35)})`);
+            capGrad.addColorStop(1, `rgba(71, 85, 105, ${0.75 * (1 - t * 0.45)})`);
+            ctx.fillStyle = capGrad;
+            ctx.beginPath();
+            ctx.ellipse(cx, capY, capRx, capRy, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Sparks
+            sparks.forEach((s) => {
+              s.x += s.vx;
+              s.y += s.vy;
+              s.vy += 0.08;
+              ctx.fillStyle = s.color;
+              ctx.globalAlpha = Math.max(0, 1 - t);
+              ctx.beginPath();
+              ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+          } catch (err) {
+            console.error("Error en animación:", err);
+          }
+
+          if (t < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            clearTimeout(safetyTimer);
+            finishExplosion();
+          }
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      drawBtn.addEventListener("click", () => {
+        const eligible = getEligible();
+        if (isRolling || getMaxSimultaneousPicks(eligible) < state.washersCount) return;
+
+        isRolling = true;
+        renderDrawPanel();
+
+        drawStage.classList.remove("has-winner", "is-exploding");
+        drawStage.classList.add("is-rolling");
+        stageLabel.textContent = "PROCESANDO RANDOM_GEN...";
+        stageSub.textContent = "Verificando interlock de respaldo por equipo";
+
+        let ticks = 0;
+        const totalTicks = 12;
+        const interval = setInterval(() => {
+          const preview = pickValidWinners(eligible, state.washersCount)
+            .map((p) => (p.team ? `${p.name} (${p.team})` : p.name))
+            .join(" · ");
+          stageNames.textContent = preview;
+          ticks++;
+
+          if (ticks >= totalTicks) {
+            clearInterval(interval);
+            triggerAtomicExplosion(() => finalizeDraw(eligible));
+          }
+        }, 65);
+      });
+
+      function finalizeDraw(eligible) {
+        const winners = pickValidWinners(eligible, state.washersCount);
+
+        winners.forEach((w) => {
+          const target = state.participants.find((p) => p.id === w.id);
+          if (target) target.alreadyWashed = true;
+        });
+
+        const excludedSnapshot = state.participants
+          .filter((p) => p.excluded)
+          .map((p) => ({ name: p.name, reason: p.reason || "Excluido" }));
+
+        state.history.unshift({
+          id: uid(),
+          dateISO: new Date().toISOString(),
+          washers: winners.map((w) => (w.team ? `${w.name} (${w.team})` : w.name)),
+          excluded: excludedSnapshot
+        });
+
+        if (state.history.length > 5) {
+          state.history = state.history.slice(0, 5);
+        }
+
+        isRolling = false;
+        saveState();
+
+        drawStage.classList.remove("is-rolling");
+        drawStage.classList.add("has-winner");
+        stageLabel.textContent = "ASIGNACIÓN CONFIRMADA // EQUIPO DE ASEO Y ORNATO";
+        stageNames.textContent = winners
+          .map((w) => `▶ ${w.name}${w.team ? ` (${w.team})` : ""}`)
+          .join("  ·  ");
+        stageSub.textContent =
+          excludedSnapshot.length > 0
+            ? `Excluidos hoy: ${excludedSnapshot.map((e) => e.name).join(", ")}`
+            : "Operador(es) bloqueados hasta fin de ronda";
+
+        render();
+      }
+
+      copyLastBtn.addEventListener("click", async () => {
+        if (state.history.length === 0) return;
+        const last = state.history[0];
+        const lines = [
+          `🍽️ *Almuerzo de hoy*`,
+          `🧹 *Equipo de Aseo y Ornato:* ${last.washers.join(", ")}`
+        ];
+        if (last.excluded && last.excluded.length > 0) {
+          lines.push(
+            `🍳 *Excluidos:* ${last.excluded.map((e) => `${e.name} (${e.reason})`).join(", ")}`
+          );
+        }
+        try {
+          await navigator.clipboard.writeText(lines.join("\n"));
+          const old = copyLastBtn.textContent;
+          copyLastBtn.textContent = "✅ OK";
+          setTimeout(() => (copyLastBtn.textContent = old), 1800);
+        } catch {
+          alert(lines.join("\n"));
+        }
+      });
+
+      clearHistoryBtn.addEventListener("click", () => {
+        if (state.history.length === 0) return;
+        state.history = [];
+        saveState();
+        renderHistory();
+      });
+
+      // QR Share setup
+      const qrImage = document.getElementById("qrImage");
+      const shareUrlInput = document.getElementById("shareUrlInput");
+      const copyShareUrlBtn = document.getElementById("copyShareUrlBtn");
+      const qrHint = document.getElementById("qrHint");
+
+      const defaultShareUrl =
+        window.location.protocol === "file:"
+          ? "https://mich977.github.io/SELECCION-AUTOMATICA/"
+          : window.location.href;
+
+      function updateQr(url) {
+        const cleanUrl = (url || "").trim() || defaultShareUrl;
+        qrImage.src =
+          "https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=6&data=" +
+          encodeURIComponent(cleanUrl);
+      }
+
+      shareUrlInput.value = defaultShareUrl;
+      updateQr(defaultShareUrl);
+
+      if (window.location.protocol === "file:") {
+        qrHint.textContent =
+          "> Modo local detectado: el QR apunta al enlace de GitHub Pages (puedes editarlo si usas otro).";
+      } else {
+        qrHint.textContent = "> Enlace detectado automáticamente desde el navegador.";
+      }
+
+      shareUrlInput.addEventListener("input", () => {
+        updateQr(shareUrlInput.value);
+      });
+
+      copyShareUrlBtn.addEventListener("click", async () => {
+        const url = shareUrlInput.value.trim();
+        if (!url) return;
+        try {
+          await navigator.clipboard.writeText(url);
+          const old = copyShareUrlBtn.textContent;
+          copyShareUrlBtn.textContent = "✅ COPIADO";
+          setTimeout(() => (copyShareUrlBtn.textContent = old), 1800);
+        } catch {
+          alert(url);
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
