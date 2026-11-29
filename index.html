@@ -1087,7 +1087,7 @@
     <header class="hmi-topbar">
       <div class="hmi-brand">
         <div class="hmi-sysline">
-          <span>V 1.05</span>
+          <span>V 1.07</span>
           <span>•</span>
           <span id="hmiClock">00:00:00</span>
           <span>•</span>
@@ -1172,14 +1172,24 @@
             ▶ EJECUTAR SORTEO
           </button>
 
-          <button
-            type="button"
-            class="btn btn-secondary btn-draw"
-            id="shareImageBtn"
-            style="margin-top:8px; display:none;"
-          >
-            📤 COMPARTIR IMAGEN DEL RESULTADO
-          </button>
+          <div id="shareActionsRow" style="display:none; gap:8px; margin-top:8px; flex-wrap:wrap;">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              id="shareImageBtn"
+              style="flex:1 1 180px; min-height:46px;"
+            >
+              📤 COMPARTIR IMAGEN
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              id="shareWhatsappBtn"
+              style="flex:1 1 180px; min-height:46px; border-color:#16a34a; color:#15803d;"
+            >
+              💬 ENVIAR A WHATSAPP
+            </button>
+          </div>
 
           <div id="shortageAlert"></div>
 
@@ -1254,7 +1264,7 @@
     <!-- Signature Footer -->
     <footer class="hmi-footer">
       <div class="signature-bar">
-        <span>ASEO Y ORNATO // V 1.05</span>
+        <span>ASEO Y ORNATO // V 1.07</span>
         <span class="signature-name">✍️ By Michael NB - γ</span>
       </div>
     </footer>
@@ -1327,7 +1337,9 @@
       const stageNames = document.getElementById("stageNames");
       const stageSub = document.getElementById("stageSub");
       const drawBtn = document.getElementById("drawBtn");
+      const shareActionsRow = document.getElementById("shareActionsRow");
       const shareImageBtn = document.getElementById("shareImageBtn");
+      const shareWhatsappBtn = document.getElementById("shareWhatsappBtn");
       const shortageAlert = document.getElementById("shortageAlert");
       const eligibleCount = document.getElementById("eligibleCount");
       const eligibleChips = document.getElementById("eligibleChips");
@@ -1700,9 +1712,9 @@
         const needsCycleWrap = maxPossible < state.washersCount && canDrawWithCycleWrap;
 
         drawBtn.disabled = isRolling || !canDrawWithCycleWrap;
-        if (shareImageBtn) {
-          shareImageBtn.style.display =
-            !isRolling && state.history.length > 0 ? "inline-flex" : "none";
+        if (shareActionsRow) {
+          shareActionsRow.style.display =
+            !isRolling && state.history.length > 0 ? "flex" : "none";
         }
 
         if (state.participants.length > 0 && !canDrawWithCycleWrap) {
@@ -1812,7 +1824,6 @@
         });
         saveState();
         render();
-      }
       });
 
       function resetRound() {
@@ -2129,7 +2140,7 @@
           ctx.fillStyle = "#93c5fd";
           ctx.font = "bold 26px Consolas, monospace";
           ctx.textAlign = "center";
-          ctx.fillText("ASIGNACIÓN OFICIAL // V 1.05", w / 2, pad + 56);
+          ctx.fillText("ASIGNACIÓN OFICIAL // V 1.07", w / 2, pad + 56);
 
           ctx.fillStyle = "#ffffff";
           ctx.font = "900 46px Consolas, monospace";
@@ -2224,6 +2235,22 @@
             shareImageBtn.textContent = oldText;
           }
         }
+      });
+
+      shareWhatsappBtn.addEventListener("click", () => {
+        if (state.history.length === 0) return;
+        const last = state.history[0];
+        const lines = [
+          `🍽️ *Almuerzo de hoy*`,
+          `🧹 *Equipo de Aseo y Ornato:* ${last.washers.join(", ")}`
+        ];
+        if (last.excluded && last.excluded.length > 0) {
+          lines.push(
+            `🍳 *Excluidos:* ${last.excluded.map((e) => `${e.name} (${e.reason})`).join(", ")}`
+          );
+        }
+        const waUrl = "https://wa.me/?text=" + encodeURIComponent(lines.join("\n"));
+        window.open(waUrl, "_blank", "noopener");
       });
 
       copyLastBtn.addEventListener("click", async () => {
