@@ -62,12 +62,12 @@
       width: 100%;
       max-width: 1160px;
       margin: 0 auto;
-      padding: 12px 10px 36px;
+      padding: 8px 8px 28px;
     }
 
     @media (min-width: 640px) {
       .container {
-        padding: 18px 18px 44px;
+        padding: 16px 18px 40px;
       }
     }
 
@@ -75,51 +75,47 @@
     .hmi-topbar {
       background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
       border: 1px solid var(--border);
-      border-top: 4px solid var(--siemens-teal);
+      border-top: 3px solid var(--siemens-teal);
       border-radius: var(--radius);
-      padding: 12px 16px;
-      margin-bottom: 14px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
       display: flex;
-      flex-direction: column;
-      gap: 10px;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
       color: var(--text);
-    }
-
-    @media (min-width: 768px) {
-      .hmi-topbar {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-      }
     }
 
     .hmi-brand {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
+      min-width: 0;
     }
 
     .hmi-sysline {
       font-family: var(--mono);
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       color: #0f766e;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .hmi-brand h1 {
       margin: 0;
       font-family: var(--mono);
-      font-size: clamp(1.35rem, 4.8vw, 1.9rem);
+      font-size: clamp(1.05rem, 4.3vw, 1.55rem);
       font-weight: 900;
+      line-height: 1.15;
       color: #0f172a;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
     }
 
     .hmi-brand p {
@@ -301,6 +297,12 @@
       padding: 2px 6px;
       border-radius: 3px;
       background: rgba(0, 0, 0, 0.2);
+    }
+
+    @media (max-width: 539px) {
+      .card-tag {
+        display: none;
+      }
     }
 
     .card-body {
@@ -659,12 +661,12 @@
       overflow: hidden;
       border: 2px solid #94a3b8;
       border-radius: var(--radius);
-      padding: 20px 14px;
+      padding: 22px 12px;
       text-align: center;
       background: linear-gradient(180deg, #ffffff 0%, #e6ebf1 100%);
       box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.06);
       margin-bottom: 12px;
-      min-height: 156px;
+      min-height: 185px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -733,10 +735,11 @@
 
     .stage-names {
       font-family: var(--mono);
-      font-size: clamp(1.2rem, 4.5vw, 1.55rem);
-      font-weight: 800;
+      font-size: clamp(1.6rem, 6.8vw, 2.25rem);
+      font-weight: 900;
       color: #0f2942;
-      line-height: 1.3;
+      line-height: 1.25;
+      white-space: pre-line;
       word-break: break-word;
     }
 
@@ -1084,7 +1087,7 @@
     <header class="hmi-topbar">
       <div class="hmi-brand">
         <div class="hmi-sysline">
-          <span>V 1.01</span>
+          <span>V 1.02</span>
           <span>•</span>
           <span id="hmiClock">00:00:00</span>
           <span>•</span>
@@ -1242,7 +1245,7 @@
     <!-- Signature Footer -->
     <footer class="hmi-footer">
       <div class="signature-bar">
-        <span>ASEO Y ORNATO // V 1.01</span>
+        <span>ASEO Y ORNATO // V 1.02</span>
         <span class="signature-name">✍️ By Michael NB - γ</span>
       </div>
     </footer>
@@ -1993,7 +1996,7 @@
         stageLabel.textContent = "ASIGNACIÓN CONFIRMADA // EQUIPO DE ASEO Y ORNATO";
         stageNames.textContent = winners
           .map((w) => `▶ ${w.name}${w.team ? ` (${w.team})` : ""}`)
-          .join("  ·  ");
+          .join("\n");
         stageSub.textContent =
           excludedSnapshot.length > 0
             ? `Excluidos hoy: ${excludedSnapshot.map((e) => e.name).join(", ")}`
