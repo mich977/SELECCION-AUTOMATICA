@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -1087,7 +1087,7 @@
     <header class="hmi-topbar">
       <div class="hmi-brand">
         <div class="hmi-sysline">
-          <span>V 1.02</span>
+          <span>V 1.05</span>
           <span>•</span>
           <span id="hmiClock">00:00:00</span>
           <span>•</span>
@@ -1172,6 +1172,15 @@
             ▶ EJECUTAR SORTEO
           </button>
 
+          <button
+            type="button"
+            class="btn btn-secondary btn-draw"
+            id="shareImageBtn"
+            style="margin-top:8px; display:none;"
+          >
+            📤 COMPARTIR IMAGEN DEL RESULTADO
+          </button>
+
           <div id="shortageAlert"></div>
 
           <div style="margin-top: 14px;">
@@ -1245,7 +1254,7 @@
     <!-- Signature Footer -->
     <footer class="hmi-footer">
       <div class="signature-bar">
-        <span>ASEO Y ORNATO // V 1.02</span>
+        <span>ASEO Y ORNATO // V 1.05</span>
         <span class="signature-name">✍️ By Michael NB - γ</span>
       </div>
     </footer>
@@ -1318,6 +1327,7 @@
       const stageNames = document.getElementById("stageNames");
       const stageSub = document.getElementById("stageSub");
       const drawBtn = document.getElementById("drawBtn");
+      const shareImageBtn = document.getElementById("shareImageBtn");
       const shortageAlert = document.getElementById("shortageAlert");
       const eligibleCount = document.getElementById("eligibleCount");
       const eligibleChips = document.getElementById("eligibleChips");
@@ -1372,8 +1382,51 @@
         return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       }
 
+      function isSameLocalDate(d1, d2) {
+        return (
+          d1.getFullYear() === d2.getFullYear() &&
+          d1.getMonth() === d2.getMonth() &&
+          d1.getDate() === d2.getDate()
+        );
+      }
+
+      // If today is Sunday, block anyone who came out on Saturday (yesterday)
+      function getSaturdayLockedIds() {
+        const locked = new Set();
+        const now = new Date();
+        if (now.getDay() !== 0) return locked;
+
+        const yesterday = new Date(now);
+        yesterday.setDate(now.getDate() - 1);
+
+        state.history.forEach((entry) => {
+          const entryDate = new Date(entry.dateISO);
+          if (entryDate.getDay() === 6 && isSameLocalDate(entryDate, yesterday)) {
+            if (Array.isArray(entry.winnerIds)) {
+              entry.winnerIds.forEach((id) => locked.add(id));
+            } else if (Array.isArray(entry.washers)) {
+              entry.washers.forEach((label) => {
+                const match = state.participants.find(
+                  (p) => (p.team ? `${p.name} (${p.team})` : p.name) === label || p.name === label
+                );
+                if (match) locked.add(match.id);
+              });
+            }
+          }
+        });
+        return locked;
+      }
+
       function getEligible() {
-        return state.participants.filter((p) => !p.excluded && !p.alreadyWashed);
+        const satLocked = getSaturdayLockedIds();
+        return state.participants.filter(
+          (p) => !p.excluded && !p.alreadyWashed && !satLocked.has(p.id)
+        );
+      }
+
+      function getAllActiveNonLocked() {
+        const satLocked = getSaturdayLockedIds();
+        return state.participants.filter((p) => !p.excluded && !satLocked.has(p.id));
       }
 
       function getMaxSimultaneousPicks(eligible) {
@@ -1495,12 +1548,14 @@
           return;
         }
 
+        const satLocked = getSaturdayLockedIds();
         participantList.innerHTML = "";
         state.participants.forEach((p) => {
+          const isSatLocked = satLocked.has(p.id);
           const row = document.createElement("div");
           row.className = "participant-item";
           if (p.excluded) row.classList.add("is-excluded");
-          else if (p.alreadyWashed) row.classList.add("is-washed");
+          else if (p.alreadyWashed || isSatLocked) row.classList.add("is-washed");
 
           const info = document.createElement("div");
           info.className = "participant-info";
@@ -1527,6 +1582,11 @@
             const b = document.createElement("span");
             b.className = "badge badge-excluded";
             b.textContent = `EXCLUIDO // ${p.reason || "Sin motivo"}`;
+            badges.appendChild(b);
+          } else if (isSatLocked) {
+            const b = document.createElement("span");
+            b.className = "badge badge-washed";
+            b.textContent = "📅 SALIÓ EL SÁBADO (BLOQ. DOMINGO)";
             badges.appendChild(b);
           } else if (p.alreadyWashed) {
             const b = document.createElement("span");
@@ -1634,30 +1694,33 @@
           });
         }
 
-        const hasNonExcluded = state.participants.some((p) => !p.excluded);
-        const notEnough = maxPossible < state.washersCount;
+        const allActive = getAllActiveNonLocked();
+        const maxActivePossible = getMaxSimultaneousPicks(allActive);
+        const canDrawWithCycleWrap = maxActivePossible >= state.washersCount;
+        const needsCycleWrap = maxPossible < state.washersCount && canDrawWithCycleWrap;
 
-        drawBtn.disabled = isRolling || eligible.length === 0 || notEnough;
+        drawBtn.disabled = isRolling || !canDrawWithCycleWrap;
+        if (shareImageBtn) {
+          shareImageBtn.style.display =
+            !isRolling && state.history.length > 0 ? "inline-flex" : "none";
+        }
 
-        if (state.participants.length > 0 && hasNonExcluded && notEnough) {
-          let msg = "";
-          if (eligible.length === 0) {
-            msg = "ALARM: Todos los operadores disponibles ya cumplieron turno en esta ronda.";
-          } else if (eligible.length >= state.washersCount && maxPossible < state.washersCount) {
-            msg = `INTERLOCK: Hay ${eligible.length} disponible(s), pero comparten equipo (máx. ${maxPossible} sin repetir equipo).`;
-          } else {
-            msg = `INTERLOCK: Solo se pueden elegir ${maxPossible} operador(es) sin repetir ni dejar equipo sin respaldo.`;
-          }
-
+        if (state.participants.length > 0 && !canDrawWithCycleWrap) {
           shortageAlert.innerHTML = `
             <div class="alert-box">
-              <div>${msg}</div>
-              <button type="button" class="btn btn-warning btn-sm" id="quickResetRoundBtn" style="align-self:flex-start;">
-                🔄 INICIAR NUEVA RONDA (MANTIENE EXCLUSIONES)
-              </button>
+              <div>No hay suficientes equipos distintos disponibles hoy (excluidos o bloqueo sábado→domingo) para elegir ${state.washersCount} persona(s).</div>
             </div>
           `;
-          document.getElementById("quickResetRoundBtn").onclick = resetRound;
+        } else if (state.participants.length > 0 && needsCycleWrap) {
+          shortageAlert.innerHTML = `
+            <div class="alert-box" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;">
+              <div>🔄 <strong>Fin de ciclo:</strong> ${
+                eligible.length === 0
+                  ? "Todo el equipo ya pasó. Al sortear iniciará un nuevo ciclo automáticamente."
+                  : `Solo falta(n) ${eligible.length} por pasar en este ciclo; saldrá(n) primero y el resto iniciará el nuevo ciclo.`
+              }</div>
+            </div>
+          `;
         } else {
           shortageAlert.innerHTML = "";
         }
@@ -1749,6 +1812,7 @@
         });
         saveState();
         render();
+      }
       });
 
       function resetRound() {
@@ -1939,7 +2003,8 @@
 
       drawBtn.addEventListener("click", () => {
         const eligible = getEligible();
-        if (isRolling || getMaxSimultaneousPicks(eligible) < state.washersCount) return;
+        const allActive = getAllActiveNonLocked();
+        if (isRolling || getMaxSimultaneousPicks(allActive) < state.washersCount) return;
 
         isRolling = true;
         renderDrawPanel();
@@ -1947,26 +2012,52 @@
         drawStage.classList.remove("has-winner", "is-exploding");
         drawStage.classList.add("is-rolling");
         stageLabel.textContent = "PROCESANDO RANDOM_GEN...";
-        stageSub.textContent = "Verificando interlock de respaldo por equipo";
+        stageSub.textContent = "Asegurando ciclo completo sin repetir";
 
+        const previewPool = eligible.length >= state.washersCount ? eligible : allActive;
         let ticks = 0;
         const totalTicks = 12;
         const interval = setInterval(() => {
-          const preview = pickValidWinners(eligible, state.washersCount)
+          const preview = pickValidWinners(previewPool, state.washersCount)
             .map((p) => (p.team ? `${p.name} (${p.team})` : p.name))
-            .join(" · ");
+            .join("\n");
           stageNames.textContent = preview;
           ticks++;
 
           if (ticks >= totalTicks) {
             clearInterval(interval);
-            triggerAtomicExplosion(() => finalizeDraw(eligible));
+            triggerAtomicExplosion(() => finalizeDraw());
           }
         }, 65);
       });
 
-      function finalizeDraw(eligible) {
-        const winners = pickValidWinners(eligible, state.washersCount);
+      function finalizeDraw() {
+        const k = state.washersCount;
+        const pending = getEligible();
+        const allActive = getAllActiveNonLocked();
+        let winners = [];
+
+        if (getMaxSimultaneousPicks(pending) >= k) {
+          winners = pickValidWinners(pending, k);
+        } else {
+          // Prioritize remaining pending people so everyone passes before repeating
+          const maxPending = getMaxSimultaneousPicks(pending);
+          const pendingWinners = maxPending > 0 ? pickValidWinners(pending, maxPending) : [];
+
+          // Start new cycle for those who already passed
+          state.participants.forEach((p) => {
+            if (p.alreadyWashed) p.alreadyWashed = false;
+          });
+
+          const usedIds = new Set(pendingWinners.map((w) => w.id));
+          const usedTeams = new Set(pendingWinners.map((w) => w.team).filter(Boolean));
+          const remainingPool = allActive.filter(
+            (p) => !usedIds.has(p.id) && (!p.team || !usedTeams.has(p.team))
+          );
+
+          const extraWinners = pickValidWinners(remainingPool, k - pendingWinners.length);
+          winners = [...pendingWinners, ...extraWinners];
+        }
 
         winners.forEach((w) => {
           const target = state.participants.find((p) => p.id === w.id);
@@ -1980,6 +2071,7 @@
         state.history.unshift({
           id: uid(),
           dateISO: new Date().toISOString(),
+          winnerIds: winners.map((w) => w.id),
           washers: winners.map((w) => (w.team ? `${w.name} (${w.team})` : w.name)),
           excluded: excludedSnapshot
         });
@@ -2004,6 +2096,135 @@
 
         render();
       }
+
+      function generateResultImageBlob(entry) {
+        return new Promise((resolve) => {
+          const w = 1080;
+          const winners = entry.washers || [];
+          const excluded = entry.excluded || [];
+          const h = Math.max(920, 620 + winners.length * 105 + (excluded.length > 0 ? 110 : 0));
+
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+
+          // Background
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillRect(0, 0, w, h);
+
+          // Main card
+          const pad = 48;
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 4;
+          ctx.fillRect(pad, pad, w - pad * 2, h - pad * 2);
+          ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+
+          // Top Navy Header
+          const headerH = 165;
+          ctx.fillStyle = "#16324f";
+          ctx.fillRect(pad, pad, w - pad * 2, headerH);
+
+          ctx.fillStyle = "#93c5fd";
+          ctx.font = "bold 26px Consolas, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("ASIGNACIÓN OFICIAL // V 1.05", w / 2, pad + 56);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 46px Consolas, monospace";
+          ctx.fillText("🧹 EQUIPO DE ASEO Y ORNATO", w / 2, pad + 118);
+
+          // Date badge
+          const dateStr = new Date(entry.dateISO).toLocaleString("es-CL", {
+            dateStyle: "medium",
+            timeStyle: "short"
+          });
+          ctx.fillStyle = "#334155";
+          ctx.font = "bold 28px Consolas, monospace";
+          ctx.fillText("📅 " + dateStr, w / 2, pad + headerH + 64);
+
+          // Winner highlight box
+          const boxTop = pad + headerH + 100;
+          const boxH = 110 + winners.length * 105;
+          ctx.fillStyle = "#eff6ff";
+          ctx.strokeStyle = "#1d4ed8";
+          ctx.lineWidth = 5;
+          ctx.fillRect(pad + 44, boxTop, w - (pad + 44) * 2, boxH);
+          ctx.strokeRect(pad + 44, boxTop, w - (pad + 44) * 2, boxH);
+
+          ctx.fillStyle = "#1e40af";
+          ctx.font = "bold 26px Consolas, monospace";
+          ctx.fillText("SELECCIONADOS PARA HOY:", w / 2, boxTop + 56);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "900 54px Consolas, monospace";
+          winners.forEach((name, idx) => {
+            ctx.fillText("▶ " + name, w / 2, boxTop + 132 + idx * 96);
+          });
+
+          // Excluded summary
+          if (excluded.length > 0) {
+            const excY = boxTop + boxH + 62;
+            ctx.fillStyle = "#92400e";
+            ctx.font = "bold 24px Consolas, monospace";
+            const excText =
+              "Excluidos: " + excluded.map((e) => `${e.name} (${e.reason})`).join(", ");
+            const maxChars = 56;
+            const line1 = excText.length > maxChars ? excText.slice(0, maxChars) + "..." : excText;
+            ctx.fillText(line1, w / 2, excY);
+          }
+
+          // Footer signature
+          ctx.fillStyle = "#475569";
+          ctx.font = "bold 24px Consolas, monospace";
+          ctx.fillText("By Michael NB - γ", w / 2, h - pad - 34);
+
+          canvas.toBlob((blob) => resolve(blob), "image/png");
+        });
+      }
+
+      shareImageBtn.addEventListener("click", async () => {
+        if (state.history.length === 0) return;
+        const last = state.history[0];
+        const oldText = shareImageBtn.textContent;
+        shareImageBtn.disabled = true;
+        shareImageBtn.textContent = "⏳ GENERANDO IMAGEN...";
+
+        try {
+          const blob = await generateResultImageBlob(last);
+          const file = new File([blob], "aseo-y-ornato.png", { type: "image/png" });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: "Equipo de Aseo y Ornato",
+              text: `🧹 Equipo de Aseo y Ornato: ${last.washers.join(", ")}`
+            });
+          } else {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "aseo-y-ornato.png";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            shareImageBtn.textContent = "💾 IMAGEN DESCARGADA";
+            setTimeout(() => (shareImageBtn.textContent = oldText), 2000);
+            return;
+          }
+        } catch (err) {
+          if (err && err.name !== "AbortError") {
+            console.error("Error compartiendo imagen:", err);
+          }
+        } finally {
+          shareImageBtn.disabled = false;
+          if (shareImageBtn.textContent === "⏳ GENERANDO IMAGEN...") {
+            shareImageBtn.textContent = oldText;
+          }
+        }
+      });
 
       copyLastBtn.addEventListener("click", async () => {
         if (state.history.length === 0) return;
